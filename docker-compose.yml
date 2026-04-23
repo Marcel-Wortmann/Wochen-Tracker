@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:latest
+    container_name: wochen-tracker-db-postgres
+    volumes:
+      - wochen-tracker-postgres-data:/var/lib/postgresql
+    environment:
+      POSTGRES_PASSWORD: SzpOeqOkS2jbrEhefHtV8PwEg75pd1WC
+      POSTGRES_USER: wochentracker
+      POSTGRES_DB: wochentracker
+    ports:
+      - "127.0.0.1:7100:5432"
+    restart: always
+    networks:
+      - wochen_tracker_network
+
+  backend:
+    build:
+      context: .
+      dockerfile: ./wochen-tracker-rest-api/Dockerfile
+    container_name: wochen-tracker-rest-api
+    ports:
+      - "127.0.0.1:7010:80"
+    env_file:
+      - ./wochen-tracker-rest-api/.env
+    restart: always
+    networks:
+      - wochen_tracker_network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: ./wochen-tracker-frontend/Dockerfile
+    container_name: wochen-tracker-frontend
+    ports:
+      - "127.0.0.1:7001:80"
+    restart: always
+    networks:
+      - wochen_tracker_network
+
+volumes:
+  wochen-tracker-postgres-data:
+    driver: local
+
+networks:
+  wochen_tracker_network:
+    driver: bridge

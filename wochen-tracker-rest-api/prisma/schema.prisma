@@ -1,0 +1,46 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model History {
+  ID String @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  stimmung Int
+  koerperlich Int
+  gut String
+  nichtGut String
+
+  mo Boolean
+  di Boolean
+  mi Boolean
+  do Boolean
+  fr Boolean
+  sa Boolean
+  so Boolean
+  
+  essenTrinken Int
+  hygiene Int
+
+  unruhe Boolean
+  appetit Boolean
+  magen Boolean
+  schlaf Boolean
+  gereizt Boolean
+  kopfschmerz Boolean
+  zittern Boolean
+  anspannung Boolean
+
+  kalenderWoche String
+} 

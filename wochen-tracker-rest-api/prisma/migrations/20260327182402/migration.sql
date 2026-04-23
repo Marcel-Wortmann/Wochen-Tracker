@@ -1,0 +1,30 @@
+-- CreateTable
+CREATE TABLE "History" (
+    "ID" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    "stimmung" INTEGER NOT NULL,
+    "koerperlich" INTEGER NOT NULL,
+    "gut" TEXT NOT NULL,
+    "nichtGut" TEXT NOT NULL,
+    "mo" BOOLEAN NOT NULL,
+    "di" BOOLEAN NOT NULL,
+    "mi" BOOLEAN NOT NULL,
+    "do" BOOLEAN NOT NULL,
+    "fr" BOOLEAN NOT NULL,
+    "sa" BOOLEAN NOT NULL,
+    "so" BOOLEAN NOT NULL,
+    "essenTrinken" INTEGER NOT NULL,
+    "hygiene" INTEGER NOT NULL,
+    "unruhe" BOOLEAN NOT NULL,
+    "appetit" BOOLEAN NOT NULL,
+    "magen" BOOLEAN NOT NULL,
+    "schlaf" BOOLEAN NOT NULL,
+    "gereizt" BOOLEAN NOT NULL,
+    "kopfschmerz" BOOLEAN NOT NULL,
+    "zittern" BOOLEAN NOT NULL,
+    "anspannung" BOOLEAN NOT NULL,
+    "kalenderWoche" TEXT NOT NULL,
+
+    CONSTRAINT "History_pkey" PRIMARY KEY ("ID")
+);

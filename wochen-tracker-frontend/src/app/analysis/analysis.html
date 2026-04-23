@@ -1,0 +1,418 @@
+<article class="rounded-xl w-full flex flex-col p-5 md:p-8 gap-8">
+  <header
+    class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 pb-6 border-b border-slate-100"
+  >
+    <h2 class="text-lg md:text-xl font-bold text-slate-700 m-0">
+      Auswertung & Trends
+    </h2>
+    <select
+      (change)="onPeriodChange($event)"
+      class="px-4 py-2.5 border border-slate-300 rounded-lg bg-white text-slate-700 text-sm font-medium focus:ring-2 focus:ring-[#006db7] outline-none cursor-pointer w-full sm:w-auto"
+    >
+      <option value="4weeks">Letzte 4 Wochen</option>
+      <option value="8weeks">Letzte 8 Wochen</option>
+      <option value="all">Gesamter Zeitraum</option>
+    </select>
+  </header>
+
+  <!-- ── Summary Cards ─────────────────────────────────────────── -->
+
+  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <!-- Stimmung -->
+    <div
+      class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col gap-3"
+    >
+      <header class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-slate-500">Ø Stimmung</h3>
+        <div
+          class="w-10 h-10 rounded-lg bg-[#e0f2fe] flex items-center justify-center shrink-0"
+        >
+          <span class="material-symbols-outlined text-[#006db7] text-[1.25rem]"
+            >sentiment_satisfied_alt</span
+          >
+        </div>
+      </header>
+      <div class="text-3xl font-bold text-slate-700">
+        {{ averages().stimmung
+        }}<span class="text-sm text-slate-400 font-medium"> / 10</span>
+      </div>
+      <div
+        [class]="
+          'text-xs font-semibold flex items-center gap-1 ' +
+          (cardTrends().stimmung.direction === 'up'
+            ? 'text-green-600'
+            : cardTrends().stimmung.direction === 'down'
+              ? 'text-red-600'
+              : 'text-slate-500')
+        "
+      >
+        <span class="material-symbols-outlined text-[1rem]">{{
+          cardTrends().stimmung.direction === "up"
+            ? "trending_up"
+            : cardTrends().stimmung.direction === "down"
+              ? "trending_down"
+              : "trending_flat"
+        }}</span>
+        {{ cardTrends().stimmung.label }}
+      </div>
+    </div>
+
+    <!-- Körperlich -->
+    <div
+      class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col gap-3"
+    >
+      <header class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-slate-500">Ø Körperlich</h3>
+        <div
+          class="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center shrink-0"
+        >
+          <span class="material-symbols-outlined text-green-600 text-[1.25rem]"
+            >health_and_safety</span
+          >
+        </div>
+      </header>
+      <div class="text-3xl font-bold text-slate-700">
+        {{ averages().koerper
+        }}<span class="text-sm text-slate-400 font-medium"> / 10</span>
+      </div>
+      <div
+        [class]="
+          'text-xs font-semibold flex items-center gap-1 ' +
+          (cardTrends().koerper.direction === 'up'
+            ? 'text-green-600'
+            : cardTrends().koerper.direction === 'down'
+              ? 'text-red-600'
+              : 'text-slate-500')
+        "
+      >
+        <span class="material-symbols-outlined text-[1rem]">{{
+          cardTrends().koerper.direction === "up"
+            ? "trending_up"
+            : cardTrends().koerper.direction === "down"
+              ? "trending_down"
+              : "trending_flat"
+        }}</span>
+        {{ cardTrends().koerper.label }}
+      </div>
+    </div>
+
+    <!-- Medikamententreue -->
+    <div
+      class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col gap-3"
+    >
+      <header class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-slate-500">Medikamententreue</h3>
+        <div
+          class="w-10 h-10 rounded-lg bg-orange-100 flex items-center justify-center shrink-0"
+        >
+          <span class="material-symbols-outlined text-orange-600 text-[1.25rem]"
+            >pill</span
+          >
+        </div>
+      </header>
+      <div class="text-3xl font-bold text-slate-700">
+        {{ averages().medikamente }}
+      </div>
+      <div
+        [class]="
+          'text-xs font-semibold flex items-center gap-1 ' +
+          (cardTrends().medDelta.direction === 'up'
+            ? 'text-green-600'
+            : cardTrends().medDelta.direction === 'down'
+              ? 'text-red-600'
+              : 'text-slate-500')
+        "
+      >
+        <span class="material-symbols-outlined text-[1rem]">{{
+          cardTrends().medDelta.direction === "up"
+            ? "trending_up"
+            : cardTrends().medDelta.direction === "down"
+              ? "trending_down"
+              : "trending_flat"
+        }}</span>
+        {{ cardTrends().medDelta.label }}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Wochenverlauf Chart ───────────────────────────────────── -->
+
+  <section class="flex flex-col gap-4">
+    <h3 class="text-sm font-semibold text-slate-700">
+      Wochenverlauf: Alle Parameter
+    </h3>
+    <div class="bg-white border border-slate-200 rounded-xl p-5 md:p-6 w-full">
+      <div class="flex gap-3 mb-2">
+        <div
+          class="flex flex-col justify-between text-[10px] font-medium text-slate-400 h-[200px] text-right shrink-0 w-4"
+        >
+          <span>10</span><span>8</span><span>6</span><span>4</span><span>2</span
+          ><span>0</span>
+        </div>
+
+        <div class="relative h-[200px] flex-1">
+          <!-- Rasterlinien -->
+          <div
+            class="absolute inset-0 flex flex-col justify-between pointer-events-none z-0"
+          >
+            <div class="border-b border-slate-100 w-full h-0"></div>
+            <div class="border-b border-slate-50 w-full h-0"></div>
+            <div class="border-b border-slate-100 w-full h-0"></div>
+            <div class="border-b border-slate-50 w-full h-0"></div>
+            <div class="border-b border-slate-100 w-full h-0"></div>
+            <div class="border-b border-slate-200 w-full h-0"></div>
+          </div>
+
+          <!-- SVG Polylines -->
+          <svg
+            class="absolute inset-0 w-full h-full pointer-events-none overflow-visible z-10"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+          >
+            <polyline
+              [attr.points]="svgPoints().stimmung"
+              fill="none"
+              stroke="#006db7"
+              stroke-width="2"
+              vector-effect="non-scaling-stroke"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <polyline
+              [attr.points]="svgPoints().koerper"
+              fill="none"
+              stroke="#94a3b8"
+              stroke-width="2"
+              vector-effect="non-scaling-stroke"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <polyline
+              [attr.points]="svgPoints().essen"
+              fill="none"
+              stroke="#22c55e"
+              stroke-width="2"
+              vector-effect="non-scaling-stroke"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <polyline
+              [attr.points]="svgPoints().hygiene"
+              fill="none"
+              stroke="#f97316"
+              stroke-width="2"
+              vector-effect="non-scaling-stroke"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </svg>
+
+          <!-- Interaktive Hover-Zonen + Dots + Tooltips -->
+          <div class="absolute inset-0 flex z-20">
+            @for (
+              week of rawData();
+              track week.kw;
+              let i = $index;
+              let last = $last;
+              let first = $first
+            ) {
+              <div class="group flex-1 h-full relative cursor-pointer">
+                <!-- Vertikale Hover-Linie -->
+                <div
+                  class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-px bg-slate-200 opacity-0 group-hover:opacity-100 transition-opacity -z-10"
+                ></div>
+
+                <!-- Tooltip (alle 4 Parameter) -->
+                <div
+                  [class]="
+                    'absolute bottom-full mb-3 opacity-0 group-hover:opacity-100 transition-all group-hover:-translate-y-1 bg-white border border-slate-100 text-slate-600 text-[11px] p-3 rounded-xl shadow-xl pointer-events-none flex flex-col gap-1.5 min-w-[140px] z-30 ' +
+                    (last
+                      ? 'right-0'
+                      : first
+                        ? 'left-0'
+                        : 'left-1/2 -translate-x-1/2')
+                  "
+                >
+                  <div
+                    class="font-bold text-slate-800 border-b border-slate-100 pb-1.5 mb-0.5"
+                  >
+                    KW {{ week.kw }}
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-1.5">
+                      <div class="w-1.5 h-1.5 rounded-full bg-[#006db7]"></div>
+                      Stimmung
+                    </div>
+                    <span class="font-semibold text-slate-800"
+                      >{{ week.stimmung }}/10</span
+                    >
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-1.5">
+                      <div class="w-1.5 h-1.5 rounded-full bg-slate-400"></div>
+                      Körperlich
+                    </div>
+                    <span class="font-semibold text-slate-800"
+                      >{{ week.koerper }}/10</span
+                    >
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-1.5">
+                      <div class="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+                      Essen & Trinken
+                    </div>
+                    <span class="font-semibold text-slate-800"
+                      >{{ week.essen }}/10</span
+                    >
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-1.5">
+                      <div class="w-1.5 h-1.5 rounded-full bg-orange-500"></div>
+                      Hygiene
+                    </div>
+                    <span class="font-semibold text-slate-800"
+                      >{{ week.hygiene }}/10</span
+                    >
+                  </div>
+                </div>
+
+                <!-- Dots: Stimmung (blau) -->
+                <div
+                  class="absolute w-2.5 h-2.5 rounded-full bg-[#006db7] shadow-sm transition-transform group-hover:scale-150 ring-white group-hover:ring-2 z-30"
+                  [style.left]="'calc(50% - 5px)'"
+                  [style.top]="
+                    'calc(' + (100 - week.stimmung * 10) + '% - 5px)'
+                  "
+                ></div>
+                <div
+                  class="absolute w-2.5 h-2.5 rounded-full bg-slate-400 shadow-sm transition-transform group-hover:scale-150 ring-white group-hover:ring-2 z-30"
+                  [style.left]="'calc(50% - 5px)'"
+                  [style.top]="'calc(' + (100 - week.koerper * 10) + '% - 5px)'"
+                ></div>
+                <div
+                  class="absolute w-2 h-2 rounded-full bg-green-500 shadow-sm transition-transform group-hover:scale-150 ring-white group-hover:ring-2 z-30"
+                  [style.left]="'calc(50% - 4px)'"
+                  [style.top]="'calc(' + (100 - week.essen * 10) + '% - 4px)'"
+                ></div>
+                <div
+                  class="absolute w-2 h-2 rounded-full bg-orange-500 shadow-sm transition-transform group-hover:scale-150 ring-white group-hover:ring-2 z-30"
+                  [style.left]="'calc(50% - 4px)'"
+                  [style.top]="'calc(' + (100 - week.hygiene * 10) + '% - 4px)'"
+                ></div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- KW Labels -->
+      <div
+        class="flex justify-around text-[10px] font-semibold text-slate-400 ml-7 mt-3 uppercase tracking-wider"
+      >
+        @for (week of rawData(); track week.kw) {
+          <span class="flex-1 text-center">KW {{ week.kw }}</span>
+        }
+      </div>
+
+      <!-- Legende -->
+      <footer class="flex flex-wrap justify-center gap-x-6 gap-y-3 mt-8">
+        <div
+          class="flex items-center gap-2 text-[11px] font-medium text-slate-600"
+        >
+          <div class="w-2 h-2 rounded-full bg-[#006db7]"></div>
+          Stimmung
+        </div>
+        <div
+          class="flex items-center gap-2 text-[11px] font-medium text-slate-600"
+        >
+          <div class="w-2 h-2 rounded-full bg-slate-400"></div>
+          Körperlich
+        </div>
+        <div
+          class="flex items-center gap-2 text-[11px] font-medium text-slate-600"
+        >
+          <div class="w-2 h-2 rounded-full bg-green-500"></div>
+          Essen & Trinken
+        </div>
+        <div
+          class="flex items-center gap-2 text-[11px] font-medium text-slate-600"
+        >
+          <div class="w-2 h-2 rounded-full bg-orange-500"></div>
+          Hygiene
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ── Insights ──────────────────────────────────────────────── -->
+
+  <section class="flex flex-col gap-4">
+    <header>
+      <h3 class="text-sm font-semibold text-slate-700 mb-1">
+        Erkenntnisse & Zusammenhänge
+      </h3>
+      <p class="text-[13px] text-slate-500 m-0">
+        Basierend auf deinen Eingaben haben wir folgende Muster erkannt:
+      </p>
+    </header>
+
+    @if (dynamicInsights().length === 0) {
+      <div
+        class="flex flex-col items-center justify-center py-10 text-slate-400 gap-3"
+      >
+        <span class="material-symbols-outlined text-[2.5rem]">query_stats</span>
+        <p class="text-sm text-center m-0">
+          Noch nicht genügend Daten für Erkenntnisse.<br />
+          Trage mindestens 2 Wochen ein.
+        </p>
+      </div>
+    } @else {
+      <div class="flex flex-col gap-4">
+        @for (insight of dynamicInsights(); track insight.title) {
+          <article
+            [class]="
+              'flex gap-4 p-5 rounded-xl border border-slate-200 bg-white items-start border-l-4 shadow-sm transition-all hover:shadow-md ' +
+              (insight.type === 'warning'
+                ? 'border-l-orange-500'
+                : insight.type === 'positive'
+                  ? 'border-l-green-500'
+                  : 'border-l-[#006db7]')
+            "
+          >
+            <div
+              [class]="
+                'w-10 h-10 rounded-full flex items-center justify-center shrink-0 ' +
+                (insight.type === 'warning'
+                  ? 'bg-orange-100'
+                  : insight.type === 'positive'
+                    ? 'bg-green-100'
+                    : 'bg-[#e0f2fe]')
+              "
+            >
+              <span
+                [class]="
+                  'material-symbols-outlined text-[1.25rem] ' +
+                  (insight.type === 'warning'
+                    ? 'text-orange-600'
+                    : insight.type === 'positive'
+                      ? 'text-green-600'
+                      : 'text-[#006db7]')
+                "
+                >{{ insight.icon }}</span
+              >
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <h4 class="text-sm font-bold text-slate-700 m-0">
+                {{ insight.title }}
+              </h4>
+              <p
+                class="text-[13px] text-slate-600 m-0 leading-relaxed"
+                [innerHTML]="insight.description"
+              ></p>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</article>
